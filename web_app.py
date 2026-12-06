@@ -424,9 +424,23 @@ class MillicentRequestHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         path = urlsplit(self.path).path
         if path == "/":
-            _, cookie = self._get_agent()
-            self._send_bytes(
-                200,
+             with open("index.html", "rb") as f:
+            body = f.read()
+            self.send_response(200)
+             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+          self.wfile.write(body)
+          return
+            
+            
+            
+            
+            
+            
+            
+            
+                
                 PAGE.encode("utf-8"),
                 "text/html; charset=utf-8",
                 cookie_header=cookie,
