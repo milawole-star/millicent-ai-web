@@ -425,7 +425,7 @@ class MillicentRequestHandler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path == "/":
              with open("index.html", "rb") as f:
-            body = f.read()
+             body = f.read()
             self.send_response(200)
              self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
