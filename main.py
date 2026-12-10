@@ -360,7 +360,36 @@ def run(
     output = active_agent.run(prompt=prompt, visual_inputs=visual_inputs)
     print(output)
     return active_agent
+from pathlib import Path
+from PIL import Image
+from livekit import agents
+from livekit.agents import Agent, AgentSession
+from livekit.plugins import lemonslice
 
+
+def load_millicent_portrait() -> Image.Image:
+    """Load the uploaded portrait image from the repository root."""
+    portrait_path = Path(__file__).resolve().parent / "WhatsApp Image 2026-12-09 at 10.38.45 PM (1).jpeg"
+    with Image.open(portrait_path) as img:
+        return img.copy()
+
+
+async def start_millicent_avatar_entrypoint(ctx: agents.JobContext) -> None:
+    """Connect to the LiveKit room and start Millicent's LemonSlice avatar."""
+    await ctx.connect()
+
+    session = AgentSession()
+    avatar = lemonslice.AvatarSession(
+        agent_image=load_millicent_portrait(),
+        agent_prompt="Speak naturally, expressively, and calmly while engaging with the person.",
+        agent_idle_prompt="Look calm, attentive, and present while listening.",
+    )
+
+    await avatar.start(session, room=ctx.room)
+    await session.start(
+        room=ctx.room,
+        agent=Agent(instructions=MILLICENT_PERSONA),
+    )
 
 if __name__ == "__main__":
     run()
