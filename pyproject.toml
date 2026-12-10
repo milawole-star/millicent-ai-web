@@ -5,7 +5,8 @@ description = "Millicent AI agent"
 requires-python = ">=3.13"
 dependencies = [
     "openai>=3.63.0",
-]
+"livekit-agents[lemonslice]",
+    "pillow",
+   
 
-[tool.uv]
-package = false
+]
