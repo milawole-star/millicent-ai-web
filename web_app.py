@@ -7,6 +7,7 @@ BASE_DIR = Path(__file__).resolve().parent
 INDEX_FILE = BASE_DIR / "index.html"
 IMAGE_FILE = BASE_DIR / "Millicent.jpg"
 
+
 class MillicentHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
@@ -63,58 +64,15 @@ class MillicentHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(not_found)))
         self.end_headers()
         self.wfile.write(not_found)
-        self.wfile.write(not_found)
-            
-                
-                
-                
-                
-                
-                
-                
-
-            
-     
-                
-                
-        
-                
-            
-            
-            
-            
-            
-            
-                 
-            
-            
-            
-            
-            self.send_header("Content-Type", "text/plain; charset=utf-8")
-            self.send_header("Content-Length", str(len(not_found)))
-            self.end_headers()
-            self.wfile.write(not_found)
-        
-        
-        
-            
-            
-            
-      
-    
-        
-        
-        
-
 
     def log_message(self, format, *args):
         return
 
 
 def main():
-    port = int(os.environ.get("PORT", "8000"))
+    port = int(os.environ.get("PORT", "10000"))
     server = ThreadingHTTPServer(("0.0.0.0", port), MillicentHandler)
-    print(f"Millicent AI web server listening on 0.0.0.0:{port}", flush=True)
+    print(f"Millicent AI Web running on 0.0.0.0:{port}", flush=True)
     server.serve_forever()
 
 
