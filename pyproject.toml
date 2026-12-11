@@ -7,6 +7,6 @@ dependencies = [
     "openai>=3.63.0",
 "livekit-agents[lemonslice]",
     "pillow",
-   
+  
 
 ]
