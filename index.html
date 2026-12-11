@@ -49,5 +49,26 @@
   data-lk-agent="CA_PUNqwoGZ467C"
   data-lk-color="#002CF2"
 ></script>
+  <script>
+  const photoInput = document.getElementById("photo-input");
+  const photoPreview = document.createElement("img");
+  photoPreview.style.display = "none";
+  photoPreview.style.maxWidth = "100%";
+  photoPreview.style.maxHeight = "180px";
+  photoPreview.style.marginTop = "10px";
+  photoPreview.style.borderRadius = "10px";
+  photoInput.parentElement.appendChild(photoPreview);
+
+  photoInput.addEventListener("change", () => {
+    const file = photoInput.files && photoInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      photoPreview.src = reader.result;
+      photoPreview.style.display = "block";
+    };
+    reader.readAsDataURL(file);
+  });
+</script>
 </body>
 </html>
