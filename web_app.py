@@ -56,7 +56,7 @@ if path in ("/Millicent.jpg", "/millicent.jpg"):
             self.wfile.write(img_bytes)
             return
 
-        not_found = b"Not Found"
+     not_found = b"Not Found"
         self.send_response(404)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
         self.send_header("Content-Length", str(len(not_found)))
