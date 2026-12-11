@@ -38,7 +38,8 @@ class MillicentHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
-if path in ("/Millicent.jpg", "/millicent.jpg"):
+
+        if path in ("/Millicent.jpg", "/millicent.jpg"):
             if not IMAGE_FILE.exists():
                 error_msg = b"Millicent.jpg not found in repository root."
                 self.send_response(404)
@@ -56,11 +57,12 @@ if path in ("/Millicent.jpg", "/millicent.jpg"):
             self.wfile.write(img_bytes)
             return
 
-     not_found = b"Not Found"
+        not_found = b"Not Found"
         self.send_response(404)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
         self.send_header("Content-Length", str(len(not_found)))
         self.end_headers()
+        self.wfile.write(not_found)
         self.wfile.write(not_found)
             
                 
