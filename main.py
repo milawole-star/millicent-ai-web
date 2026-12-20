@@ -368,10 +368,12 @@ from livekit.plugins import lemonslice
 
 
 def load_millicent_portrait() -> Image.Image:
-    """Load the uploaded portrait image from the repository root."""
-    portrait_path = Path(__file__).resolve().parent / "WhatsApp Image 2026-12-09 at 10.38.45 PM (1).jpeg"
+    portrait_path = Path(__file__).resolve().parent / "Millicent.jpg"
     with Image.open(portrait_path) as img:
-        return img.copy()
+        return img.copy()    
+
+    
+    
 
 
 async def start_millicent_avatar_entrypoint(ctx: agents.JobContext) -> None:
@@ -389,7 +391,7 @@ async def start_millicent_avatar_entrypoint(ctx: agents.JobContext) -> None:
     await session.start(
         room=ctx.room,
         agent=Agent(instructions=MILLICENT_PERSONA),
+    if __name__ == "__main__":
+    agents.cli.run_app(
+        agents.WorkerOptions(entrypoint_fnc=start_millicent_avatar_entrypoint)
     )
-
-if __name__ == "__main__":
-    run()
