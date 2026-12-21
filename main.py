@@ -393,7 +393,11 @@ async def start_millicent_avatar_entrypoint(ctx: agents.JobContext) -> None:
         agent=Agent(instructions=MILLICENT_PERSONA),
     )
         
-    if __name__ == "__main__":
-    agents.cli.run_app(
+if __name__ == "__main__":
+      agents.cli.run_app(
         agents.WorkerOptions(entrypoint_fnc=start_millicent_avatar_entrypoint)
     )
+    
+    
+        
+    
