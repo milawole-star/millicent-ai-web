@@ -50,7 +50,7 @@ class MillicentHandler(BaseHTTPRequestHandler):
                 self.wfile.write(error_msg)
                 return
 
-img_bytes = IMAGE_FILE.read_bytes()
+            img_bytes = IMAGE_FILE.read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "image/jpeg")
             self.send_header("Content-Length", str(len(img_bytes)))
@@ -64,11 +64,12 @@ img_bytes = IMAGE_FILE.read_bytes()
         self.send_header("Content-Length", str(len(not_found)))
         self.end_headers()
         self.wfile.write(not_found)
-            
-            
 
-        
-        raw_body = self.rfile.read(length) if length > 0 else b""
+    def do_POST(self):
+        parsed = urlparse(self.path)
+        path = parsed.path
+        length = int(self.headers.get("Content-Length", "0"))
+        _raw_body = self.rfile.read(length) if length > 0 else b""
 
         if path == "/upload-photo":
             reply = b'{"status":"received"}'
@@ -85,7 +86,6 @@ img_bytes = IMAGE_FILE.read_bytes()
         self.send_header("Content-Length", str(len(not_found)))
         self.end_headers()
         self.wfile.write(not_found)
-    
 
     def log_message(self, format, *args):
         return
