@@ -3,7 +3,13 @@
 from dataclasses import dataclass, field
 import base64
 import os
+from pathlib import Path
 from typing import Any, Literal, Optional, Protocol, Sequence
+
+from PIL import Image
+from livekit import agents
+from livekit.agents import Agent, AgentSession
+from livekit.plugins import lemonslice
 
 
 MILLICENT_PERSONA = """\
@@ -360,20 +366,12 @@ def run(
     output = active_agent.run(prompt=prompt, visual_inputs=visual_inputs)
     print(output)
     return active_agent
-from pathlib import Path
-from PIL import Image
-from livekit import agents
-from livekit.agents import Agent, AgentSession
-from livekit.plugins import lemonslice
 
 
 def load_millicent_portrait() -> Image.Image:
     portrait_path = Path(__file__).resolve().parent / "Millicent.jpg"
     with Image.open(portrait_path) as img:
-        return img.copy()    
-
-    
-    
+        return img.copy()
 
 
 async def start_millicent_avatar_entrypoint(ctx: agents.JobContext) -> None:
@@ -392,12 +390,14 @@ async def start_millicent_avatar_entrypoint(ctx: agents.JobContext) -> None:
         room=ctx.room,
         agent=Agent(instructions=MILLICENT_PERSONA),
     )
-        
+
+
 if __name__ == "__main__":
-      agents.cli.run_app(
-        agents.WorkerOptions(entrypoint_fnc=start_millicent_avatar_entrypoint)
+    agents.cli.run_app(
+        agents.WorkerOptions(
+            entrypoint_fnc=start_millicent_avatar_entrypoint,
+            ws_url=os.environ.get("LIVEKIT_URL", "").strip(),
+            api_key=os.environ.get("LIVEKIT_API_KEY", "").strip(),
+            api_secret=os.environ.get("LIVEKIT_API_SECRET", "").strip(),
+        )
     )
-    
-    
-        
-    
