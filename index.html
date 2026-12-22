@@ -26,49 +26,102 @@
       padding: 28px 22px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
     }
-    h1 {
-      margin: 0 0 10px;
-      font-size: 1.6rem;
+    h1 { margin: 0 0 10px; font-size: 1.6rem; }
+    p { margin: 0 0 14px; line-height: 1.5; color: #425449; }
+    button {
+      background: #002CF2;
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      cursor: pointer;
     }
-    p {
-      margin: 0;
-      line-height: 1.5;
-      color: #425449;
+    #millicent-video {
+      display: none;
+      width: 240px;
+      margin: 14px auto;
+      border-radius: 14px;
+      background: #000;
     }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>Millicent AI</h1>
-     <img src="Millicent.jpg" alt="Millicent AI" style="width: 140px; height: 140px;">
-    <p>Tap the voice button on your screen and allow microphone access to speak directly with Millicent AI.</p><video id="millicent-video" autoplay playsinline style="display:none; width: 220px; margin: 12px auto; border-radius: 14px;"></video><div style="margin-top: 12px;"><input id="photo-input" type="file" accept="image/*" capture="environment" style="max-width: 100%;" /></div>
+    <img id="millicent-poster" src="Millicent.jpg" alt="Millicent AI" style="width: 140px; height: 140px; border-radius: 12px;" />
+    <p id="status">Tap Connect to start.</p>
+    <button id="connect-btn" type="button">Connect</button>
+    <video id="millicent-video" autoplay playsinline></video>
+    <div id="audio-sink"></div>
+    <div style="margin-top: 12px;">
+      <input id="photo-input" type="file" accept="image/*" capture="environment" style="max-width: 100%;" />
+    </div>
   </div>
 
-  <script
-  src="https://cloud.livekit.io/embed-popup.js"
-  data-lk-agent="CA_PUNqwoGZ467C"
-  data-lk-color="#002CF2"
-></script>
-  <script>
-  const photoInput = document.getElementById("photo-input");
-  const photoPreview = document.createElement("img");
-  photoPreview.style.display = "none";
-  photoPreview.style.maxWidth = "100%";
-  photoPreview.style.maxHeight = "180px";
-  photoPreview.style.marginTop = "10px";
-  photoPreview.style.borderRadius = "10px";
-  photoInput.parentElement.appendChild(photoPreview);
+  <script type="module">
+    import { Room, RoomEvent, Track } from "https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.esm.mjs";
 
-  photoInput.addEventListener("change", () => {
-    const file = photoInput.files && photoInput.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      photoPreview.src = reader.result;
-      photoPreview.style.display = "block";
-    };
-    reader.readAsDataURL(file);
-  });
-</script>
+    // Replace these two lines with your own backend token URL + LiveKit wss:// URL
+    const TOKEN_URL = "/api/token";
+    const LIVEKIT_URL = "";
+
+    const btn = document.getElementById("connect-btn");
+    const statusEl = document.getElementById("status");
+    const videoEl = document.getElementById("millicent-video");
+    const posterEl = document.getElementById("millicent-poster");
+    const audioSink = document.getElementById("audio-sink");
+
+    btn.addEventListener("click", async () => {
+      if (!LIVEKIT_URL) {
+        statusEl.textContent = "Missing LIVEKIT_URL in index.html.";
+        return;
+      }
+      btn.disabled = true;
+      statusEl.textContent = "Connecting...";
+
+      const res = await fetch(TOKEN_URL);
+      const { token } = await res.json();
+
+      const room = new Room();
+      room.on(RoomEvent.TrackSubscribed, (track) => {
+        if (track.kind === Track.Kind.Video) {
+          track.attach(videoEl);
+          posterEl.style.display = "none";
+          videoEl.style.display = "block";
+        }
+        if (track.kind === Track.Kind.Audio) {
+          const el = track.attach();
+          audioSink.appendChild(el);
+        }
+      });
+
+      await room.connect(LIVEKIT_URL, token);
+      await room.localParticipant.setMicrophoneEnabled(true);
+      statusEl.textContent = "Connected.";
+    });
+  </script>
+
+  <script>
+    const photoInput = document.getElementById("photo-input");
+    const photoPreview = document.createElement("img");
+    photoPreview.style.display = "none";
+    photoPreview.style.maxWidth = "100%";
+    photoPreview.style.maxHeight = "180px";
+    photoPreview.style.marginTop = "10px";
+    photoPreview.style.borderRadius = "10px";
+    photoInput.parentElement.appendChild(photoPreview);
+
+    photoInput.addEventListener("change", () => {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        photoPreview.src = reader.result;
+        photoPreview.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    });
+  </script>
 </body>
 </html>
