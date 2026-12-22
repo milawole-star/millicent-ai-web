@@ -1,17 +1,78 @@
+import base64
+import hashlib
+import hmac
+import json
 import os
+import time
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 BASE_DIR = Path(__file__).resolve().parent
 INDEX_FILE = BASE_DIR / "index.html"
 IMAGE_FILE = BASE_DIR / "Millicent.jpg"
 
 
+def _b64url(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def create_livekit_token(room_name: str, identity: str, ttl_seconds: int = 3600) -> str:
+    api_key = os.environ.get("LIVEKIT_API_KEY", "").strip()
+    api_secret = os.environ.get("LIVEKIT_API_SECRET", "").strip()
+    if not api_key or not api_secret:
+        raise RuntimeError("Missing LIVEKIT_API_KEY or LIVEKIT_API_SECRET in environment.")
+
+    now = int(time.time())
+    header = {"alg": "HS256", "typ": "JWT"}
+    payload = {
+        "iss": api_key,
+        "sub": identity,
+        "iat": now,
+        "nbf": now,
+        "exp": now + ttl_seconds,
+        "video": {
+            "roomJoin": True,
+            "room": room_name,
+            "canPublish": True,
+            "canSubscribe": True,
+        },
+    }
+
+    encoded_header = _b64url(json.dumps(header, separators=(",", ":")).encode("utf-8"))
+    encoded_payload = _b64url(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+    signing_input = f"{encoded_header}.{encoded_payload}".encode("ascii")
+    signature = hmac.new(api_secret.encode("utf-8"), signing_input, hashlib.sha256).digest()
+    return f"{encoded_header}.{encoded_payload}.{_b64url(signature)}"
+
+
 class MillicentHandler(BaseHTTPRequestHandler):
+    def _send_json(self, status_code: int, data: dict):
+        payload = json.dumps(data).encode("utf-8")
+        self.send_response(status_code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path
+        query = parse_qs(parsed.query)
+
+        if path == "/api/token":
+            room = (query.get("room", ["millicent-room"])[0] or "millicent-room").strip()
+            identity = (query.get("identity", [f"user-{uuid.uuid4().hex[:8]}"])[0] or "").strip()
+            if not identity:
+                identity = f"user-{uuid.uuid4().hex[:8]}"
+            try:
+                token = create_livekit_token(room_name=room, identity=identity)
+                self._send_json(200, {"token": token, "room": room, "identity": identity})
+            except RuntimeError as exc:
+                self._send_json(500, {"error": str(exc)})
+            return
 
         if path == "/health":
             payload = b'{"status":"ok","service":"millicent-ai-web"}'
