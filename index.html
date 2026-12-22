@@ -71,19 +71,37 @@
     const posterEl = document.getElementById("millicent-poster");
     const audioSink = document.getElementById("audio-sink");
 
+    let activeRoom = null;
+
     btn.addEventListener("click", async () => {
+      if (activeRoom) {
+        await activeRoom.disconnect();
+        activeRoom = null;
+        btn.textContent = "Connect";
+        statusEl.textContent = "Disconnected.";
+        return;
+      }
+
       btn.disabled = true;
       statusEl.textContent = "Connecting...";
+      audioSink.innerHTML = "";
 
       try {
-        const res = await fetch(TOKEN_URL);
+        const roomName = "millicent-" + Math.random().toString(36).slice(2, 8);
+        const res = await fetch(`${TOKEN_URL}?room=${encodeURIComponent(roomName)}`);
         if (!res.ok) {
           throw new Error("Token request failed (" + res.status + ")");
         }
         const { token } = await res.json();
 
-        const room = new Room();
-        room.on(RoomEvent.TrackSubscribed, (track) => {
+        const room = new Room({ adaptiveStream: true, dynacast: true });
+        activeRoom = room;
+
+        room.on(RoomEvent.ParticipantConnected, (p) => {
+          statusEl.textContent = `Connected with ${p.identity || "Millicent"}.`;
+        });
+
+        room.on(RoomEvent.TrackSubscribed, (track, _pub, participant) => {
           if (track.kind === Track.Kind.Video) {
             track.attach(videoEl);
             posterEl.style.display = "none";
@@ -91,16 +109,33 @@
           }
           if (track.kind === Track.Kind.Audio) {
             const el = track.attach();
+            el.autoplay = true;
+            el.playsInline = true;
             audioSink.appendChild(el);
+            room.startAudio().catch(() => {});
+            statusEl.textContent = `Audio live from ${participant.identity || "Millicent"}.`;
           }
         });
 
+        room.on(RoomEvent.Disconnected, () => {
+          activeRoom = null;
+          btn.disabled = false;
+          btn.textContent = "Connect";
+          statusEl.textContent = "Disconnected.";
+        });
+
         await room.connect(LIVEKIT_URL, token);
+        await room.startAudio().catch(() => {});
         await room.localParticipant.setMicrophoneEnabled(true);
-        statusEl.textContent = "Connected.";
-      } catch (err) {
-        statusEl.textContent = err.message || "Connection failed.";
+
         btn.disabled = false;
+        btn.textContent = "Disconnect";
+        statusEl.textContent = "In room. Waiting for Millicent...";
+      } catch (err) {
+        activeRoom = null;
+        btn.disabled = false;
+        btn.textContent = "Connect";
+        statusEl.textContent = err.message || "Connection failed.";
       }
     });
   </script>
