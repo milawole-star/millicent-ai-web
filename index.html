@@ -62,7 +62,7 @@
   <script type="module">
     import { Room, RoomEvent, Track } from "https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.esm.mjs";
 
-    const LIVEKIT_URL = "PASTE_YOUR_LIVEKIT_WSS_URL_HERE";
+    const LIVEKIT_URL = "wss://millicent-ai-8c3p1ng8.livekit.cloud";
     const TOKEN_URL = "/api/token";
 
     const btn = document.getElementById("connect-btn");
@@ -72,32 +72,36 @@
     const audioSink = document.getElementById("audio-sink");
 
     btn.addEventListener("click", async () => {
-      if (!LIVEKIT_URL || LIVEKIT_URL === "PASTE_YOUR_LIVEKIT_WSS_URL_HERE") {
-        statusEl.textContent = "Missing LIVEKIT_URL in index.html.";
-        return;
-      }
       btn.disabled = true;
       statusEl.textContent = "Connecting...";
 
-      const res = await fetch(TOKEN_URL);
-      const { token } = await res.json();
-
-      const room = new Room();
-      room.on(RoomEvent.TrackSubscribed, (track) => {
-        if (track.kind === Track.Kind.Video) {
-          track.attach(videoEl);
-          posterEl.style.display = "none";
-          videoEl.style.display = "block";
+      try {
+        const res = await fetch(TOKEN_URL);
+        if (!res.ok) {
+          throw new Error("Token request failed (" + res.status + ")");
         }
-        if (track.kind === Track.Kind.Audio) {
-          const el = track.attach();
-          audioSink.appendChild(el);
-        }
-      });
+        const { token } = await res.json();
 
-      await room.connect(LIVEKIT_URL, token);
-      await room.localParticipant.setMicrophoneEnabled(true);
-      statusEl.textContent = "Connected.";
+        const room = new Room();
+        room.on(RoomEvent.TrackSubscribed, (track) => {
+          if (track.kind === Track.Kind.Video) {
+            track.attach(videoEl);
+            posterEl.style.display = "none";
+            videoEl.style.display = "block";
+          }
+          if (track.kind === Track.Kind.Audio) {
+            const el = track.attach();
+            audioSink.appendChild(el);
+          }
+        });
+
+        await room.connect(LIVEKIT_URL, token);
+        await room.localParticipant.setMicrophoneEnabled(true);
+        statusEl.textContent = "Connected.";
+      } catch (err) {
+        statusEl.textContent = err.message || "Connection failed.";
+        btn.disabled = false;
+      }
     });
   </script>
 
