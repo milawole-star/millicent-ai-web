@@ -1,3 +1,4 @@
+import asyncio
 import os
 import sys
 from pathlib import Path
@@ -22,9 +23,11 @@ def load_millicent_portrait() -> Image.Image:
 
 async def start_millicent_avatar_entrypoint(ctx: agents.JobContext) -> None:
     await ctx.connect()
+    portrait = await asyncio.to_thread(load_millicent_portrait)
+
     session = AgentSession()
     avatar = lemonslice.AvatarSession(
-        agent_image=load_millicent_portrait(),
+        agent_image=portrait,
         agent_prompt="Speak naturally, expressively, and calmly while engaging with the person.",
         agent_idle_prompt="Look calm, attentive, and present while listening.",
     )
@@ -39,11 +42,13 @@ if __name__ == "__main__":
     ws_url = os.environ.get("LIVEKIT_URL", "").strip()
     api_key = os.environ.get("LIVEKIT_API_KEY", "").strip()
     api_secret = os.environ.get("LIVEKIT_API_SECRET", "").strip()
+    lemonslice_key = os.environ.get("LEMONSLICE_API_KEY", "").strip()
 
     print(
         f"ENV CHECK -> LIVEKIT_URL={bool(ws_url)} "
         f"LIVEKIT_API_KEY={bool(api_key)} "
-        f"LIVEKIT_API_SECRET={bool(api_secret)}",
+        f"LIVEKIT_API_SECRET={bool(api_secret)} "
+        f"LEMONSLICE_API_KEY={bool(lemonslice_key)}",
         flush=True,
     )
 
