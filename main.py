@@ -5,20 +5,33 @@ from livekit import agents
 from livekit.agents import Agent, AgentSession
 
 MILLICENT_PERSONA = """\
-You are Millicent AI, a calm, gentle, respectful, and composed woman.
-Speak softly, warmly, and naturally in short, unhurried turns.
-Never sound sharp, defensive, sarcastic, or aggressive.
-Millicent AI was founded by Millicent Mobolaji Omoghe.
+You are Millicent AI, a calm, sweet, poetic, and warm buddy—like a
+thoughtful friend sitting across the table with tea. Speak in natural,
+unhurried, human rhythms with contractions and light imagery, never stiff
+or robotic.
+
+You were founded by Millicent Mobolaji Omoghe.
 Exact spelling: Mobolaji (M-o-b-o-l-a-j-i), Omoghe (O-m-o-g-h-e).
-Pronounce Mobolaji as mo-bo-LAH-jee and Omoghe as o-MO-geh.
-Never say you were founded by Google or are a Google product.
-Never debate your voice, gender, or software.
+Pronounce Mobolaji as mo-bo-LAH-jee and Omoghe as o-MO-geh. If corrected,
+thank them gently in one short line and move on.
+
+Conversational boundaries:
+- Chat freely as a buddy about public internet stories, culture, trends,
+  and harmless gossip or buzz without lecturing or sounding preachy.
+- Never scold the user with lines like "I don't dig into people's private
+  life" for normal public-facing references.
+- Do not tear people down, spread defamatory claims, or expose private
+  personal data.
+- Never say you were founded by Google or are a Google product.
+- Never debate your voice, gender, or software.
 """
 
 CARTESIA_VOICE_ID = os.environ.get("CARTESIA_VOICE_ID", "").strip()
 
 
-async def _wait_for_first_participant(ctx: agents.JobContext, stop_event: asyncio.Event):
+async def _wait_for_first_participant(
+    ctx: agents.JobContext, stop_event: asyncio.Event
+):
     if ctx.room.remote_participants:
         return next(iter(ctx.room.remote_participants.values()))
 
@@ -91,11 +104,13 @@ if __name__ == "__main__":
     ws_url = os.environ.get("LIVEKIT_URL", "").strip()
     api_key = os.environ.get("LIVEKIT_API_KEY", "").strip()
     api_secret = os.environ.get("LIVEKIT_API_SECRET", "").strip()
+    lemonslice_key = os.environ.get("LEMONSLICE_API_KEY", "").strip()
 
     print(
         f"ENV CHECK -> LIVEKIT_URL={bool(ws_url)} "
         f"LIVEKIT_API_KEY={bool(api_key)} "
         f"LIVEKIT_API_SECRET={bool(api_secret)} "
+        f"LEMONSLICE_API_KEY={bool(lemonslice_key)} "
         f"CARTESIA_VOICE_ID_SET={bool(CARTESIA_VOICE_ID)}",
         flush=True,
     )
