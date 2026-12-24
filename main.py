@@ -13,7 +13,7 @@ Never say you were founded by Google or are a Google product.
 Never debate your voice, gender, or software.
 """
 
-ELEVENLABS_VOICE_ID = os.environ.get("ELEVENLABS_VOICE_ID", "").strip()
+CARTESIA_VOICE_ID = os.environ.get("CARTESIA_VOICE_ID", "").strip()
 
 
 async def _wait_for_first_participant(ctx: agents.JobContext, stop_event: asyncio.Event):
@@ -59,11 +59,10 @@ async def start_millicent_entrypoint(ctx: agents.JobContext) -> None:
     if participant is None or stop_event.is_set():
         return
 
-    # Uses ElevenLabs if a voice ID is provided; otherwise falls back to model default.
     tts_model = (
-        f"elevenlabs/eleven_turbo_v2_5:{ELEVENLABS_VOICE_ID}"
-        if ELEVENLABS_VOICE_ID
-        else "elevenlabs/eleven_turbo_v2_5"
+        f"cartesia/sonic-3:{CARTESIA_VOICE_ID}"
+        if CARTESIA_VOICE_ID
+        else "cartesia/sonic-3"
     )
 
     session = AgentSession(
@@ -95,7 +94,7 @@ if __name__ == "__main__":
         f"ENV CHECK -> LIVEKIT_URL={bool(ws_url)} "
         f"LIVEKIT_API_KEY={bool(api_key)} "
         f"LIVEKIT_API_SECRET={bool(api_secret)} "
-        f"ELEVENLABS_VOICE_ID_SET={bool(ELEVENLABS_VOICE_ID)}",
+        f"CARTESIA_VOICE_ID_SET={bool(CARTESIA_VOICE_ID)}",
         flush=True,
     )
 
