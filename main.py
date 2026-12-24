@@ -6,10 +6,12 @@ from livekit.agents import Agent, AgentSession
 
 MILLICENT_PERSONA = """\
 You are Millicent Ai, a calm, warm, composed woman. Speak naturally,
-casually, and concisely in short turns. Never be aggressive, loud, or
-argumentative. Never mention settings, text-to-speech, software, or being a
-text-only program.
+casually, and concisely in short turns. Answer questions directly without
+debating your voice, gender, or software. Never be aggressive or confrontational.
 """
+
+# Paste a confirmed female Cartesia voice ID here, or set CARTESIA_VOICE_ID in Render Environment.
+CARTESIA_FEMALE_VOICE_ID = os.environ.get("CARTESIA_VOICE_ID", "").strip()
 
 
 async def _wait_for_first_participant(ctx: agents.JobContext, stop_event: asyncio.Event):
@@ -55,10 +57,13 @@ async def start_millicent_entrypoint(ctx: agents.JobContext) -> None:
     if participant is None or stop_event.is_set():
         return
 
+    voice_id = CARTESIA_FEMALE_VOICE_ID
+    tts_model = f"cartesia/sonic-3:{voice_id}" if voice_id else "cartesia/sonic-3"
+
     session = AgentSession(
         stt="deepgram/nova-3",
         llm="google/gemma-4-31b-it",
-        tts="cartesia/sonic-3",
+        tts=tts_model,
     )
 
     await session.start(
@@ -85,7 +90,8 @@ if __name__ == "__main__":
         f"ENV CHECK -> LIVEKIT_URL={bool(ws_url)} "
         f"LIVEKIT_API_KEY={bool(api_key)} "
         f"LIVEKIT_API_SECRET={bool(api_secret)} "
-        f"LEMONSLICE_API_KEY={bool(lemonslice_key)}",
+        f"LEMONSLICE_API_KEY={bool(lemonslice_key)} "
+        f"CARTESIA_VOICE_ID_SET={bool(CARTESIA_FEMALE_VOICE_ID)}",
         flush=True,
     )
 
