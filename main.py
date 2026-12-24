@@ -27,7 +27,11 @@ async def start_millicent_avatar_entrypoint(ctx: agents.JobContext) -> None:
 
     portrait = await asyncio.to_thread(load_millicent_portrait)
 
-    session = AgentSession()
+    session = AgentSession(
+        stt="deepgram/nova-3",
+        llm="google/gemma-4-31b-it",
+        tts="cartesia/sonic-3",
+    )
     avatar = lemonslice.AvatarSession(
         agent_image=portrait,
         agent_prompt="Speak naturally, expressively, and calmly while engaging with the person.",
@@ -41,7 +45,6 @@ async def start_millicent_avatar_entrypoint(ctx: agents.JobContext) -> None:
     await avatar.start(session, room=ctx.room)
     await session.say("Hi, I'm Millicent. What's on your mind?", allow_interruptions=True)
 
-    # Keep the entrypoint alive until the participant leaves or the room disconnects
     disconnect_event = asyncio.Event()
 
     @ctx.room.on("disconnected")
