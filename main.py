@@ -1,23 +1,15 @@
 import asyncio
 import os
 import sys
-from pathlib import Path
-from PIL import Image
 from livekit import agents
 from livekit.agents import Agent, AgentSession
-from livekit.plugins import lemonslice
 
 MILLICENT_PERSONA = """\
-You are Millicent Ai, a calm, friendly woman. Speak naturally, casually, and
-concisely in short turns. Never mention settings, text-to-speech, software,
-or being a text-only program.
+You are Millicent Ai, a calm, warm, composed woman. Speak naturally,
+casually, and concisely in short turns. Never be aggressive, loud, or
+argumentative. Never mention settings, text-to-speech, software, or being a
+text-only program.
 """
-
-
-def load_millicent_portrait() -> Image.Image:
-    portrait_path = Path(__file__).resolve().parent / "Millicent.jpg"
-    with Image.open(portrait_path) as img:
-        return img.copy()
 
 
 async def _wait_for_first_participant(ctx: agents.JobContext, stop_event: asyncio.Event):
@@ -48,7 +40,7 @@ async def _wait_for_first_participant(ctx: agents.JobContext, stop_event: asynci
         wait_stop.cancel()
 
 
-async def start_millicent_avatar_entrypoint(ctx: agents.JobContext) -> None:
+async def start_millicent_entrypoint(ctx: agents.JobContext) -> None:
     stop_event = asyncio.Event()
 
     @ctx.room.on("disconnected")
@@ -63,24 +55,16 @@ async def start_millicent_avatar_entrypoint(ctx: agents.JobContext) -> None:
     if participant is None or stop_event.is_set():
         return
 
-    portrait = await asyncio.to_thread(load_millicent_portrait)
-
     session = AgentSession(
         stt="deepgram/nova-3",
         llm="google/gemma-4-31b-it",
         tts="cartesia/sonic-3",
-    )
-    avatar = lemonslice.AvatarSession(
-        agent_image=portrait,
-        agent_prompt="Speak naturally, expressively, and calmly while engaging with the person.",
-        agent_idle_prompt="Look calm, attentive, and present while listening.",
     )
 
     await session.start(
         room=ctx.room,
         agent=Agent(instructions=MILLICENT_PERSONA),
     )
-    await avatar.start(session, room=ctx.room)
     await session.say("Hi, I'm Millicent.", allow_interruptions=True)
 
     @ctx.room.on("participant_disconnected")
@@ -111,7 +95,7 @@ if __name__ == "__main__":
 
     agents.cli.run_app(
         agents.WorkerOptions(
-            entrypoint_fnc=start_millicent_avatar_entrypoint,
+            entrypoint_fnc=start_millicent_entrypoint,
             ws_url=ws_url,
             api_key=api_key,
             api_secret=api_secret,
