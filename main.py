@@ -1,11 +1,8 @@
 import asyncio
 import os
 import sys
-from pathlib import Path
-from PIL import Image
 from livekit import agents
 from livekit.agents import Agent, AgentSession
-from livekit.plugins import lemonslice
 
 MILLICENT_PERSONA = """\
 You are Millicent Ai. Speak naturally, casually, and concisely. Use short,
@@ -13,12 +10,6 @@ punchy turns rather than long lists or robotic phrasing. Stay calm and
 composed when the other person is energetic. Use dry, playful humor only when
 it fits; never force a joke.
 """
-
-
-def load_millicent_portrait() -> Image.Image:
-    portrait_path = Path(__file__).resolve().parent / "Millicent.jpg"
-    with Image.open(portrait_path) as img:
-        return img.copy()
 
 
 async def _wait_for_first_participant(ctx: agents.JobContext, stop_event: asyncio.Event):
@@ -64,25 +55,17 @@ async def start_millicent_avatar_entrypoint(ctx: agents.JobContext) -> None:
     if participant is None or stop_event.is_set():
         return
 
-    portrait = await asyncio.to_thread(load_millicent_portrait)
-
     session = AgentSession(
         stt="deepgram/nova-3",
         llm="google/gemma-4-31b-it",
         tts="cartesia/sonic-3",
-    )
-    avatar = lemonslice.AvatarSession(
-        agent_image=portrait,
-        agent_prompt="Speak naturally, expressively, and calmly while engaging with the person.",
-        agent_idle_prompt="Look calm, attentive, and present while listening.",
     )
 
     await session.start(
         room=ctx.room,
         agent=Agent(instructions=MILLICENT_PERSONA),
     )
-    await avatar.start(session, room=ctx.room)
-    await session.say("Hi, I'm Millicent. What's on your mind?", allow_interruptions=True)
+    await session.say("Hi, I'm Millicent. Can you hear me now?", allow_interruptions=True)
 
     @ctx.room.on("participant_disconnected")
     def _on_participant_disconnected(p) -> None:
