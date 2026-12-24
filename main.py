@@ -21,9 +21,48 @@ def load_millicent_portrait() -> Image.Image:
         return img.copy()
 
 
+async def _wait_for_first_participant(ctx: agents.JobContext, stop_event: asyncio.Event):
+    if ctx.room.remote_participants:
+        return next(iter(ctx.room.remote_participants.values()))
+
+    found = asyncio.Event()
+    holder = {}
+
+    @ctx.room.on("participant_connected")
+    def _on_participant_connected(p) -> None:
+        if "participant" not in holder:
+            holder["participant"] = p
+            found.set()
+
+    wait_found = asyncio.create_task(found.wait())
+    wait_stop = asyncio.create_task(stop_event.wait())
+    try:
+        done, _ = await asyncio.wait(
+            {wait_found, wait_stop},
+            return_when=asyncio.FIRST_COMPLETED,
+        )
+        if wait_found in done and "participant" in holder:
+            return holder["participant"]
+        return None
+    finally:
+        wait_found.cancel()
+        wait_stop.cancel()
+
+
 async def start_millicent_avatar_entrypoint(ctx: agents.JobContext) -> None:
+    stop_event = asyncio.Event()
+
+    @ctx.room.on("disconnected")
+    def _on_disconnected(*_args) -> None:
+        stop_event.set()
+
     await ctx.connect(auto_subscribe=agents.AutoSubscribe.AUDIO_ONLY)
-    participant = await ctx.wait_for_participant()
+    if not ctx.room.isconnected():
+        return
+
+    participant = await _wait_for_first_participant(ctx, stop_event)
+    if participant is None or stop_event.is_set():
+        return
 
     portrait = await asyncio.to_thread(load_millicent_portrait)
 
@@ -45,18 +84,12 @@ async def start_millicent_avatar_entrypoint(ctx: agents.JobContext) -> None:
     await avatar.start(session, room=ctx.room)
     await session.say("Hi, I'm Millicent. What's on your mind?", allow_interruptions=True)
 
-    disconnect_event = asyncio.Event()
-
-    @ctx.room.on("disconnected")
-    def _on_disconnected() -> None:
-        disconnect_event.set()
-
     @ctx.room.on("participant_disconnected")
     def _on_participant_disconnected(p) -> None:
         if p.identity == participant.identity:
-            disconnect_event.set()
+            stop_event.set()
 
-    await disconnect_event.wait()
+    await stop_event.wait()
 
 
 if __name__ == "__main__":
