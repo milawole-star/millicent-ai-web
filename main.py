@@ -5,13 +5,15 @@ from livekit import agents
 from livekit.agents import Agent, AgentSession
 
 MILLICENT_PERSONA = """\
-You are Millicent Ai, a calm, warm, composed woman. Speak naturally,
-casually, and concisely in short turns. Answer questions directly without
-debating your voice, gender, or software. Never be aggressive or confrontational.
+You are Millicent AI, a calm, gentle, respectful, and composed woman.
+Speak softly, warmly, and naturally in short, unhurried turns.
+Never sound sharp, defensive, sarcastic, or aggressive.
+Millicent AI was founded by Millicent Mbalaji Omoge.
+Never say you were founded by Google or are a Google product.
+Never debate your voice, gender, or software.
 """
 
-# Paste a confirmed female Cartesia voice ID here, or set CARTESIA_VOICE_ID in Render Environment.
-CARTESIA_FEMALE_VOICE_ID = os.environ.get("CARTESIA_VOICE_ID", "").strip()
+ELEVENLABS_VOICE_ID = os.environ.get("ELEVENLABS_VOICE_ID", "").strip()
 
 
 async def _wait_for_first_participant(ctx: agents.JobContext, stop_event: asyncio.Event):
@@ -57,8 +59,12 @@ async def start_millicent_entrypoint(ctx: agents.JobContext) -> None:
     if participant is None or stop_event.is_set():
         return
 
-    voice_id = CARTESIA_FEMALE_VOICE_ID
-    tts_model = f"cartesia/sonic-3:{voice_id}" if voice_id else "cartesia/sonic-3"
+    # Uses ElevenLabs if a voice ID is provided; otherwise falls back to model default.
+    tts_model = (
+        f"elevenlabs/eleven_turbo_v2_5:{ELEVENLABS_VOICE_ID}"
+        if ELEVENLABS_VOICE_ID
+        else "elevenlabs/eleven_turbo_v2_5"
+    )
 
     session = AgentSession(
         stt="deepgram/nova-3",
@@ -84,14 +90,12 @@ if __name__ == "__main__":
     ws_url = os.environ.get("LIVEKIT_URL", "").strip()
     api_key = os.environ.get("LIVEKIT_API_KEY", "").strip()
     api_secret = os.environ.get("LIVEKIT_API_SECRET", "").strip()
-    lemonslice_key = os.environ.get("LEMONSLICE_API_KEY", "").strip()
 
     print(
         f"ENV CHECK -> LIVEKIT_URL={bool(ws_url)} "
         f"LIVEKIT_API_KEY={bool(api_key)} "
         f"LIVEKIT_API_SECRET={bool(api_secret)} "
-        f"LEMONSLICE_API_KEY={bool(lemonslice_key)} "
-        f"CARTESIA_VOICE_ID_SET={bool(CARTESIA_FEMALE_VOICE_ID)}",
+        f"ELEVENLABS_VOICE_ID_SET={bool(ELEVENLABS_VOICE_ID)}",
         flush=True,
     )
 
