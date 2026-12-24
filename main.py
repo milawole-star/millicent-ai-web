@@ -22,7 +22,9 @@ def load_millicent_portrait() -> Image.Image:
 
 
 async def start_millicent_avatar_entrypoint(ctx: agents.JobContext) -> None:
-    await ctx.connect()
+    await ctx.connect(auto_subscribe=agents.AutoSubscribe.AUDIO_ONLY)
+    participant = await ctx.wait_for_participant()
+
     portrait = await asyncio.to_thread(load_millicent_portrait)
 
     session = AgentSession()
@@ -31,11 +33,27 @@ async def start_millicent_avatar_entrypoint(ctx: agents.JobContext) -> None:
         agent_prompt="Speak naturally, expressively, and calmly while engaging with the person.",
         agent_idle_prompt="Look calm, attentive, and present while listening.",
     )
-    await avatar.start(session, room=ctx.room)
+
     await session.start(
         room=ctx.room,
         agent=Agent(instructions=MILLICENT_PERSONA),
     )
+    await avatar.start(session, room=ctx.room)
+    await session.say("Hi, I'm Millicent. What's on your mind?", allow_interruptions=True)
+
+    # Keep the entrypoint alive until the participant leaves or the room disconnects
+    disconnect_event = asyncio.Event()
+
+    @ctx.room.on("disconnected")
+    def _on_disconnected() -> None:
+        disconnect_event.set()
+
+    @ctx.room.on("participant_disconnected")
+    def _on_participant_disconnected(p) -> None:
+        if p.identity == participant.identity:
+            disconnect_event.set()
+
+    await disconnect_event.wait()
 
 
 if __name__ == "__main__":
