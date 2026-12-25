@@ -10,4 +10,5 @@ dependencies = [
     "livekit-plugins-cartesia",
     "livekit-plugins-deepgram",
     "livekit-plugins-silero",
+    "livekit-plugins-lemonslice",
 ]
