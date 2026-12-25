@@ -3,7 +3,7 @@ import os
 
 from livekit import agents
 from livekit.agents import Agent, AgentSession, RoomInputOptions
-from livekit.plugins import cartesia, deepgram, lemonslice, silero
+from livekit.plugins import cartesia, deepgram, lemonslice, openai, silero
 
 logger = logging.getLogger("millicent-ai")
 
@@ -21,10 +21,10 @@ class MillicentAgent(Agent):
 async def entrypoint(ctx: agents.JobContext) -> None:
     await ctx.connect()
 
-    # Add your LLM here (e.g., llm=...) so AgentSession can generate replies
     session = AgentSession(
         vad=silero.VAD.load(),
         stt=deepgram.STT(),
+        llm=openai.LLM(model=os.getenv("OPENAI_MODEL", "gpt-4o-mini")),
         tts=cartesia.TTS(voice=os.getenv("CARTESIA_VOICE_ID", "")),
     )
 
