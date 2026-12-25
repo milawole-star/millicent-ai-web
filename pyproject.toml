@@ -4,10 +4,10 @@ version = "0.1.0"
 description = "Millicent AI agent"
 requires-python = ">=3.13"
 dependencies = [
-
-    "openai>=3.63.0",
-"livekit-agents[lemonslice]",
     "pillow",
-  
-
+    "livekit",
+    "livekit-agents",
+    "livekit-plugins-cartesia",
+    "livekit-plugins-deepgram",
+    "livekit-plugins-silero",
 ]
