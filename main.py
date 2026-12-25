@@ -3,7 +3,7 @@ import os
 
 from livekit import agents
 from livekit.agents import Agent, AgentSession, RoomInputOptions
-from livekit.plugins import cartesia, deepgram, silero
+from livekit.plugins import cartesia, deepgram, lemonslice, silero
 
 logger = logging.getLogger("millicent-ai")
 
@@ -11,18 +11,33 @@ logger = logging.getLogger("millicent-ai")
 class MillicentAgent(Agent):
     def __init__(self) -> None:
         super().__init__(
-            instructions="You are Millicent, a helpful, concise voice assistant."
+            instructions=(
+                "You are Millicent, a calm, warm, patient voice assistant. "
+                "Speak slowly and clearly in short, natural sentences."
+            )
         )
 
 
 async def entrypoint(ctx: agents.JobContext) -> None:
     await ctx.connect()
 
+    # Add your LLM here (e.g., llm=...) so AgentSession can generate replies
     session = AgentSession(
         vad=silero.VAD.load(),
         stt=deepgram.STT(),
         tts=cartesia.TTS(voice=os.getenv("CARTESIA_VOICE_ID", "")),
     )
+
+    avatar_kwargs = {}
+    agent_id = os.getenv("LEMONSLICE_AGENT_ID", "").strip()
+    image_url = os.getenv("LEMONSLICE_IMAGE_URL", "").strip()
+    if agent_id:
+        avatar_kwargs["agent_id"] = agent_id
+    elif image_url:
+        avatar_kwargs["agent_image_url"] = image_url
+
+    avatar = lemonslice.AvatarSession(**avatar_kwargs)
+    await avatar.start(session, room=ctx.room)
 
     await session.start(
         room=ctx.room,
