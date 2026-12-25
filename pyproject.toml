@@ -11,4 +11,5 @@ dependencies = [
     "livekit-plugins-deepgram",
     "livekit-plugins-silero",
     "livekit-plugins-lemonslice",
+    "livekit-plugins-openai",
 ]
