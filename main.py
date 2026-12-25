@@ -1,12 +1,9 @@
 import logging
 import os
 
-from dotenv import load_dotenv
 from livekit import agents
 from livekit.agents import Agent, AgentSession, RoomInputOptions
 from livekit.plugins import cartesia, deepgram, silero
-
-load_dotenv()
 
 logger = logging.getLogger("millicent-ai")
 
