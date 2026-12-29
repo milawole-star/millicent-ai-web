@@ -1,4 +1,3 @@
-from dotenv import load_dotenv
 from livekit.agents import (
     Agent,
     AgentServer,
@@ -7,8 +6,6 @@ from livekit.agents import (
     cli,
 )
 from livekit.plugins import deepgram, openai, silero
-
-load_dotenv()
 
 server = AgentServer()
 
