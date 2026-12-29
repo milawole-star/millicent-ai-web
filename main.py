@@ -16,13 +16,13 @@ async def entrypoint(ctx: JobContext):
         vad=silero.VAD.load(),
         stt=deepgram.STT(),
         llm=openai.LLM(model="gpt-4o-mini"),
-        tts=openai.TTS(voice="alloy"),
+        tts=openai.TTS(voice="nova"),
     )
 
     agent = Agent(
         instructions=(
             "You are Millicent AI, a calm, clear, direct voice assistant. "
-            "Keep answers short and easy to follow."
+            "Keep answers short and easy to follow. The current year is 2026."
         ),
     )
 
