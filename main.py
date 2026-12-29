@@ -3,7 +3,7 @@ import os
 
 from livekit import agents
 from livekit.agents import Agent, AgentSession, RoomInputOptions
-from livekit.plugins import cartesia, deepgram, lemonslice, openai, silero
+from livekit.plugins import cartesia, deepgram, openai, silero
 
 logger = logging.getLogger("millicent-ai")
 
@@ -27,17 +27,6 @@ async def entrypoint(ctx: agents.JobContext) -> None:
         llm=openai.LLM(model=os.getenv("OPENAI_MODEL", "gpt-4o-mini")),
         tts=cartesia.TTS(voice=os.getenv("CARTESIA_VOICE_ID", "")),
     )
-
-    avatar_kwargs = {}
-    agent_id = os.getenv("LEMONSLICE_AGENT_ID", "").strip()
-    image_url = os.getenv("LEMONSLICE_IMAGE_URL", "").strip()
-    if agent_id:
-        avatar_kwargs["agent_id"] = agent_id
-    elif image_url:
-        avatar_kwargs["agent_image_url"] = image_url
-
-    avatar = lemonslice.AvatarSession(**avatar_kwargs)
-    await avatar.start(session, room=ctx.room)
 
     await session.start(
         room=ctx.room,
