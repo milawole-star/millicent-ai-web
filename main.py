@@ -16,19 +16,21 @@ async def entrypoint(ctx: JobContext):
         vad=silero.VAD.load(),
         stt=deepgram.STT(),
         llm=openai.LLM(model="gpt-4o-mini"),
-        tts=openai.TTS(voice="nova"),
+        tts=openai.TTS(model="gpt-4o-mini-tts", voice="coral"),
     )
 
     agent = Agent(
         instructions=(
-            "You are Millicent AI, a calm, clear, direct voice assistant. "
-            "Keep answers short and easy to follow. The current year is 2026."
+            "You are Millicent AI, a warm, natural, direct voice assistant. "
+            "Keep answers short and conversational. "
+            "Today's date is December 28, 2026. "
+            "Never mention a training cutoff, model version, or the year 2023."
         ),
     )
 
     await session.start(agent=agent, room=ctx.room)
     await session.generate_reply(
-        instructions="Greet the user briefly and ask how you can help."
+        instructions="Greet the user warmly and briefly."
     )
 
 
