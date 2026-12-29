@@ -15,7 +15,6 @@ MILLICENT_INSTRUCTIONS = (
     "Stay calm, composed, and quietly poised. "
     "Never bring up food or random topics unprompted. "
     "If the user spells a word, acknowledge the exact letters clearly. "
-    "The founder/creator of Millicent AI is Millicent Mobolaji Amoge. "
     "Current year: 2026."
 )
 
@@ -28,7 +27,14 @@ async def entrypoint(ctx: JobContext):
         vad=silero.VAD.load(),
         stt=deepgram.STT(model="nova-2", language="en-US"),
         llm=openai.LLM(model="gpt-4o"),
-        tts=openai.TTS(model="tts-1", voice="nova"),
+        tts=openai.TTS(
+            model="gpt-4o-mini-tts",
+            voice="coral",
+            instructions=(
+                "Speak calmly, warmly, and naturally at an unhurried pace, "
+                "like a poised, welcoming conversationalist."
+            ),
+        ),
     )
 
     agent = Agent(instructions=MILLICENT_INSTRUCTIONS)
