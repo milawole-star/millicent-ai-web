@@ -1,40 +1,39 @@
-import logging
-import os
+from dotenv import load_dotenv
+from livekit.agents import (
+    Agent,
+    AgentServer,
+    AgentSession,
+    JobContext,
+    cli,
+)
+from livekit.plugins import deepgram, openai, silero
 
-from livekit import agents
-from livekit.agents import Agent, AgentSession, RoomInputOptions
-from livekit.plugins import cartesia, deepgram, openai, silero
+load_dotenv()
 
-logger = logging.getLogger("millicent-ai")
-
-
-class MillicentAgent(Agent):
-    def __init__(self) -> None:
-        super().__init__(
-            instructions=(
-                "You are Millicent, a calm, warm, patient voice assistant. "
-                "Speak slowly and clearly in short, natural sentences."
-            )
-        )
+server = AgentServer()
 
 
-async def entrypoint(ctx: agents.JobContext) -> None:
-    await ctx.connect()
-
+@server.rtc_session()
+async def entrypoint(ctx: JobContext):
     session = AgentSession(
         vad=silero.VAD.load(),
         stt=deepgram.STT(),
-        llm=openai.LLM(model=os.getenv("OPENAI_MODEL", "gpt-4o-mini")),
-        tts=cartesia.TTS(voice=os.getenv("CARTESIA_VOICE_ID", "")),
+        llm=openai.LLM(model="gpt-4o-mini"),
+        tts=openai.TTS(voice="alloy"),
     )
 
-    await session.start(
-        room=ctx.room,
-        agent=MillicentAgent(),
-        room_input_options=RoomInputOptions(),
+    agent = Agent(
+        instructions=(
+            "You are Millicent AI, a calm, clear, direct voice assistant. "
+            "Keep answers short and easy to follow."
+        ),
+    )
+
+    await session.start(agent=agent, room=ctx.room)
+    await session.generate_reply(
+        instructions="Greet the user briefly and ask how you can help."
     )
 
 
 if __name__ == "__main__":
-    logger.info("Millicent AI is ready. Session history is kept in memory.")
-    agents.cli.run_app(agents.WorkerOptions(entrypoint_fnc=entrypoint))
+    cli.run_app(server)
