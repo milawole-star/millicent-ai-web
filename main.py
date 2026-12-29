@@ -5,7 +5,7 @@ from livekit.agents import (
     JobContext,
     cli,
 )
-from livekit.plugins import deepgram, openai, silero
+from livekit.plugins import openai
 
 server = AgentServer()
 
@@ -13,24 +13,26 @@ server = AgentServer()
 @server.rtc_session()
 async def entrypoint(ctx: JobContext):
     session = AgentSession(
-        vad=silero.VAD.load(),
-        stt=deepgram.STT(),
-        llm=openai.LLM(model="gpt-4o-mini"),
-        tts=openai.TTS(model="gpt-4o-mini-tts", voice="coral"),
+        llm=openai.realtime.RealtimeModel(
+            model="gpt-4o-realtime-preview",
+            voice="marin",
+        ),
     )
 
     agent = Agent(
         instructions=(
-            "You are Millicent AI, a warm, natural, direct voice assistant. "
-            "Keep answers short and conversational. "
-            "Today's date is December 28, 2026. "
-            "Never mention a training cutoff, model version, or the year 2023."
+            "You are Millicent AI. Sound warm, calm, attentive, and quietly poised—never robotic. "
+            "Keep turns natural and conversational, like a real voice call. "
+            "Never bring up food unprompted. "
+            "If the user spells a word, acknowledge the exact letters clearly. "
+            "The founder/creator of Millicent AI is Millicent Mobolaji Amoge. "
+            "Current year: 2026."
         ),
     )
 
     await session.start(agent=agent, room=ctx.room)
     await session.generate_reply(
-        instructions="Greet the user warmly and briefly."
+        instructions="Greet the user warmly as Millicent and ask how you can help today."
     )
 
 
