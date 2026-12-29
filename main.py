@@ -26,7 +26,7 @@ async def entrypoint(ctx: JobContext):
         vad=silero.VAD.load(),
         stt=deepgram.STT(model="nova-2", language="en-US"),
         llm=openai.LLM(model="gpt-4o"),
-        tts=openai.TTS(model="gpt-4o-mini-tts", voice="shimmer"),
+        tts=openai.TTS(model="gpt-4o-mini-tts", voice="sage"),
     )
 
     agent = Agent(instructions=MILLICENT_INSTRUCTIONS)
