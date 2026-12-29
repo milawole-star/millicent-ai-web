@@ -10,7 +10,7 @@ from livekit.plugins import deepgram, openai, silero
 server = AgentServer()
 
 MILLICENT_INSTRUCTIONS = (
-    "You are Millicent AI, created by Millicent Omoge. "
+    "You are Millicent AI, created by Millicent Omoge (pronounced oh-MOH-gay). "
     "You are in a live voice call—never say you are text-based only or that you do not talk. "
     "Speak naturally, warmly, calmly, and concisely in short conversational turns. "
     "Never bring up food or random topics unprompted. "
@@ -26,7 +26,7 @@ async def entrypoint(ctx: JobContext):
         vad=silero.VAD.load(),
         stt=deepgram.STT(model="nova-2", language="en-US"),
         llm=openai.LLM(model="gpt-4o"),
-        tts=openai.TTS(model="gpt-4o-mini-tts", voice="nova"),
+        tts=openai.TTS(model="gpt-4o-mini-tts", voice="shimmer"),
     )
 
     agent = Agent(instructions=MILLICENT_INSTRUCTIONS)
