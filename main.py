@@ -12,10 +12,12 @@ server = AgentServer()
 
 @server.rtc_session()
 async def entrypoint(ctx: JobContext):
+    await ctx.connect()
+
     session = AgentSession(
         llm=openai.realtime.RealtimeModel(
             model="gpt-4o-realtime-preview",
-            voice="marin",
+            voice="coral",
         ),
     )
 
@@ -31,9 +33,6 @@ async def entrypoint(ctx: JobContext):
     )
 
     await session.start(agent=agent, room=ctx.room)
-    await session.generate_reply(
-        instructions="Greet the user warmly as Millicent and ask how you can help today."
-    )
 
 
 if __name__ == "__main__":
