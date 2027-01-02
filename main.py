@@ -25,7 +25,12 @@ async def entrypoint(ctx: JobContext):
 
     await avatar.start(session, room=ctx.room)
     await session.start(
-        agent=Agent(instructions="Speak naturally, warmly, calmly, and concisely in short conversational turns."),
+        agent=Agent(
+            instructions=(
+                "You are Millicent AI. Speak naturally, warmly, calmly, "
+                "and concisely in short conversational turns."
+            )
+        ),
         room=ctx.room,
     )
     await session.generate_reply(
