@@ -1,7 +1,7 @@
 from pathlib import Path
 from PIL import Image
 from livekit.agents import Agent, AgentServer, AgentSession, JobContext, cli
-from livekit.plugins import deepgram, lemonslice, openai, silero
+from livekit.plugins import cartesia, deepgram, lemonslice, openai, silero
 
 server = AgentServer()
 
@@ -14,7 +14,7 @@ async def entrypoint(ctx: JobContext):
         vad=silero.VAD.load(),
         stt=deepgram.STT(model="nova-2", language="en-US"),
         llm=openai.LLM(model="gpt-4o"),
-        tts=openai.TTS(model="gpt-4o-mini-tts", voice="sage"),
+        tts=cartesia.TTS(),
     )
 
     image_path = Path(__file__).parent / "Millicent.jpg"
